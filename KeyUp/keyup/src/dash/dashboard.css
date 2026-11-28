@@ -1,28 +1,21 @@
-/* ---------- Variáveis (Sincronizadas com a Landing Page) ---------- */
+/* ---------- Variáveis (Paleta Landing Page + Estilo iOS) ---------- */
 :root {
   --bg: #020308;
-  --bg-base: #020308;
-  --bg-elevated: #0a0f22;
-  --bg-gradient: linear-gradient(135deg, #0a0f22 0%, #1e293b 100%);
-  --bg-aurora-start: #1e293b;
-  --bg-aurora-end: #64748b;
   --blue: #3b82f6;
+  --blue-dark: #2563eb;
   --purple: #4f46e5;
   --text: #ffffff;
-  --text-pure: #ffffff;
-  --text-soft: rgba(255, 255, 255, 0.86);
-  --mut: rgba(255, 255, 255, 0.55);
-  --glass: rgba(10, 15, 34, 0.62);
-  --glass-bg: rgba(10, 15, 34, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --line: rgba(255, 255, 255, 0.08);
-  --border-soft: rgba(255, 255, 255, 0.08);
+  --text-soft: rgba(255, 255, 255, 0.88);
+  --mut: rgba(255, 255, 255, 0.50);
+
+  /* Vidro fosco translúcido */
+  --glass: rgba(10, 15, 32, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-hover: rgba(255, 255, 255, 0.18);
+
   --ok: #3ddc97;
-  --warn: #ffb84d;
-  --bad: #ff6b7a;
-  --radius: 12px;
-  --nav-height: 76px;
-  --section-space: clamp(4.25rem, 7vw, 6.5rem);
+  --radius: 20px;
+  --radius-sm: 13px;
 }
 
 /* ---------- Reset Global ---------- */
@@ -35,135 +28,152 @@ html, body, #root {
   min-height: 100vh;
   margin: 0 !important;
   padding: 0 !important;
-  max-width: none !important;
-  border: none !important;
-  outline: none !important;
   background-color: var(--bg) !important;
   color: var(--text) !important;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
-  overflow-x: clip;
 }
 
-section, footer {
-  scroll-margin-top: 84px;
+/* ---------- Fundo Aurora (Idêntico à Landing Page) ---------- */
+.dashboard-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  /* Preto profundo no topo e azul noite na base */
+  background: radial-gradient(ellipse 90% 60% at 50% 105%, #0c235a 0%, #050a1c 45%, #020308 85%);
+  overflow: hidden;
+  pointer-events: none;
 }
 
-/* ---------- Estrutura Responsiva com Grid Adaptativa ---------- */
+.dashboard-bg .aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(115px);
+  animation: auroraFloat 18s ease-in-out infinite alternate;
+}
+
+/* Brilho azul intenso na base direita (igual à landing page) */
+.dashboard-bg .aurora-1 {
+  width: min(75vw, 950px);
+  height: min(55vw, 650px);
+  bottom: -22%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.48) 0%, rgba(29, 78, 216, 0.18) 50%, transparent 75%);
+}
+
+/* Brilho azul-índigo na base esquerda */
+.dashboard-bg .aurora-2 {
+  width: min(70vw, 900px);
+  height: min(50vw, 600px);
+  bottom: -25%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.38) 0%, rgba(79, 70, 229, 0.16) 50%, transparent 75%);
+}
+
+.dashboard-bg .aurora-3 {
+  width: min(45vw, 550px);
+  height: min(45vw, 550px);
+  top: 10%;
+  right: 20%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, transparent 70%);
+}
+
+@keyframes auroraFloat {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3%, 3%, 0) scale(1.04); }
+}
+
+/* ---------- Scrollbar Fina Estilo iOS / macOS ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- Container Principal ---------- */
 .app {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: row;
+  align-items: stretch;
   height: 100vh;
-  max-height: 100vh;
+  width: 100vw;
   padding: 16px;
   gap: 16px;
   overflow: hidden;
-  background: var(--bg-aurora-start);
-  background: linear-gradient(180deg, var(--bg-aurora-start) 0%, var(--bg-aurora-end) 100%);
+  background: transparent !important;
 }
 
-.sidebar {
-  flex: 1 1 280px;
-  min-width: 240px;
-  max-width: 360px;
-  display: flex;
-  flex-direction: column;
-  background: var(--glass);
-  border-radius: var(--radius);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  position: sticky;
-  top: 0;
-}
-
-.sidebar-brand {
-  padding: 20px;
-  text-align: center;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.sidebar-brand .logo {
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 12px;
-}
-
-.sidebar-brand h3 {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -.01em;
-  color: var(--text);
-}
-
-.sidebar-nav {
-  padding: 0 20px 20px;
-}
-
-.sidebar-nav .nav {
-  width: 100%;
-  justify-content: start;
-  margin-bottom: 8px;
-}
-
-.main-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow-y: auto;
-  padding: 12px;
-  background: var(--bg-aurora-start);
-  background: linear-gradient(180deg, var(--bg-aurora-start) 0%, var(--bg-aurora-end) 100%);
-}
-
+/* ---------- Cartão Base de Vidro (Sem caixas duplas) ---------- */
+.panel,
+.sidebar,
 .list-panel,
 .detail-panel {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
-  background: var(--glass);
-  border-radius: var(--radius);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.panel {
   background: var(--glass);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-/* ---------- Header ---------- */
-.brand {
+/* Evita borda dupla se .panel envolver .list-panel ou .detail-panel */
+.panel > .list-panel,
+.panel > .detail-panel,
+.panel > .detail,
+.panel > .top {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar,
+.panel.side {
+  flex: 0 0 265px;
+  height: 100%;
+}
+
+.brand,
+.sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 18px 14px;
+  gap: 12px;
+  padding: 20px 20px 14px;
   font-weight: 700;
   font-size: 18px;
-  letter-spacing: -.01em;
-  color: #fff;
+  letter-spacing: -0.01em;
 }
 
 .logo {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.5);
   color: #fff;
+  flex: none;
 }
 
 .logo svg {
@@ -171,28 +181,30 @@ section, footer {
   height: 16px;
 }
 
-/* ---------- Nav ---------- */
-nav {
-  padding: 6px 10px;
+nav,
+.sidebar-nav {
+  padding: 8px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-y: auto;
 }
 
-/* ---------- Sidebar Categorias ---------- */
 .nav {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius);
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
   color: var(--mut);
-  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
   width: 100%;
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: background .15s, color .15s;
+  transition: all 0.18s ease;
+  text-align: left;
 }
 
 .nav svg {
@@ -202,13 +214,14 @@ nav {
 }
 
 .nav:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text);
 }
 
-.nav[aria-current=true] {
-  background: rgba(59, 123, 255, 0.18);
-  color: var(--text);
+.nav[aria-current=true],
+.nav.active {
+  background: rgba(59, 130, 246, 0.22);
+  color: #60a5fa;
   font-weight: 600;
 }
 
@@ -216,54 +229,53 @@ nav {
   margin-left: auto;
   font-size: 12px;
   color: var(--mut);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
-/* ---------- Rodapé da sidebar ---------- */
+/* ---------- Saúde do Cofre (Rodapé Sidebar) ---------- */
 .side-foot {
   margin-top: auto;
   padding: 14px;
 }
 
-/* ---------- Saúde do cofre ---------- */
 .health {
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius);
-  padding: 14px;
-  background: linear-gradient(160deg, rgba(59, 130, 246, 0.12), rgba(79, 70, 229, 0.06));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: rgba(4, 8, 20, 0.45);
 }
 
 .health small {
   display: block;
   color: var(--mut);
-  margin-bottom: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
 }
 
 .health b {
-  font-size: 20px;
-  letter-spacing: -.02em;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .bar {
-  height: 5px;
-  border-radius: 5px;
+  height: 6px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 5px;
-  transition: width .3s;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  transition: width 0.3s ease;
 }
 
-.bar.strength {
-  max-width: 220px;
-}
-
-/* ---------- Sincronização ---------- */
 .sync {
   display: flex;
   align-items: center;
@@ -278,198 +290,249 @@ nav {
   height: 7px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18);
+  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.2);
 }
 
-/* ---------- Área Superior ---------- */
+/* ---------- Área Direita (Lista + Detalhes) ---------- */
+.main-panel {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  background: transparent !important;
+  padding: 0;
+}
+
+/* ---------- Painel Superior (Busca + Lista com Scroll) ---------- */
+.list-panel {
+  flex: 1 1 46%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
 .top {
   display: flex;
-  gap: 8px;
-  padding: 14px;
-  border-bottom: 1px solid var(--border-soft);
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--glass-border);
+  flex: none;
 }
 
 .search {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  height: 40px;
-  border-radius: 11px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-soft);
+  gap: 10px;
+  padding: 0 14px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: rgba(2, 4, 12, 0.45);
+  border: 1px solid var(--glass-border);
+  transition: border-color 0.2s;
 }
 
 .search svg {
   width: 15px;
   height: 15px;
   color: var(--mut);
+  flex: none;
 }
 
 .search input {
   flex: 1;
+  min-width: 0;
   background: none;
   border: 0;
   outline: 0;
-  min-width: 0;
   color: var(--text);
+  font-size: 14px;
 }
 
 .search:focus-within {
   border-color: var(--blue);
 }
 
-/* ---------- Botão Adicionar ---------- */
+/* Botão Azul Estilo iOS */
 .add {
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 11px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
   font-weight: 600;
+  font-size: 14px;
   color: #fff;
   border: none;
   cursor: pointer;
-  box-shadow: 0 8px 26px rgba(37, 99, 235, 0.45);
-  transition: all 0.15s ease;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .add:hover {
-  background: linear-gradient(135deg, #4f90ff 0%, #3b82f6 100%);
-  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.6);
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.6);
   transform: translateY(-1px);
 }
 
-/* ---------- Lista ---------- */
+/* Área com Scroll real para ver os outros itens */
 .list {
-  overflow-y: auto;
-  padding: 8px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scroll-behavior: smooth;
 }
 
 .list h3 {
-  margin: 10px 10px 6px;
+  margin: 4px 8px 8px;
   font-size: 12px;
-  color: var(--mut);
   font-weight: 500;
+  color: var(--mut);
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 10px;
-  border-radius: var(--radius);
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
   text-align: left;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  transition: background .15s;
+  flex: none;
+  transition: background 0.15s ease;
 }
 
 .row:hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
-.row[aria-selected=true] {
+.row[aria-selected=true],
+.row.selected {
   background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .row b {
   display: block;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text);
 }
 
 .row span {
-  color: var(--mut);
+  display: block;
   font-size: 12.5px;
+  color: var(--mut);
 }
 
-/* ---------- Ícone ---------- */
 .ico {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   font-weight: 700;
+  font-size: 15px;
   flex: none;
 }
 
 .ico.blue {
-  background: rgba(59, 123, 255, 0.22);
-  color: #6aa3ff;
+  background: rgba(59, 130, 246, 0.22);
+  color: #60a5fa;
 }
 
 .ico.purple {
-  background: rgba(79, 70, 229, 0.24);
-  color: #a794ff;
+  background: rgba(99, 102, 241, 0.24);
+  color: #a5b4fc;
 }
 
-.empty {
-  padding: 40px 20px;
-  text-align: center;
-  color: var(--mut);
+/* ---------- Painel Inferior (Detalhes com Scroll Interno) ---------- */
+.detail-panel,
+.panel.detail {
+  flex: 1 1 54%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0;
 }
 
-/* ---------- Detalhes ---------- */
 .detail {
+  flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  padding: 22px 24px;
 }
 
 .dh {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 26px 28px 20px;
+  gap: 14px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
 .dh h1 {
   margin: 0;
-  font-size: 24px;
-  letter-spacing: -.02em;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .dh p {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
+  font-size: 13.5px;
   color: var(--mut);
 }
 
-/* ---------- Ações ---------- */
 .acts {
   margin-left: auto;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ghost {
   height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border-soft);
-  background: var(--glass);
-  color: var(--text);
+  padding: 0 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background .15s, border-color .15s;
+  transition: all 0.18s ease;
 }
 
 .ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--glass-border-hover);
+  color: #fff;
 }
 
-/* ---------- Campos ---------- */
+/* ---------- Campos Agrupados Estilo Ajustes iOS ---------- */
 .fields {
-  margin: 0 28px 28px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(2, 4, 12, 0.35);
+  margin-bottom: 18px;
+  flex: none;
 }
 
 .f {
@@ -477,18 +540,11 @@ nav {
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  border-top: 1px solid var(--border-soft);
+  border-top: 1px solid var(--glass-border);
 }
 
 .f:first-child {
   border-top: 0;
-}
-
-.f label {
-  display: block;
-  color: var(--mut);
-  font-size: 12px;
-  margin-bottom: 2px;
 }
 
 .f .grow {
@@ -496,65 +552,66 @@ nav {
   min-width: 0;
 }
 
+.f label {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
 .v {
-  font-size: 15px;
-  word-break: break-all;
+  font-size: 14.5px;
+  color: var(--text);
+  word-break: break-word;
 }
 
 .v.pw {
-  letter-spacing: .14em;
+  letter-spacing: 0.16em;
 }
 
 .v.link {
-  color: #6aa3ff;
+  color: #60a5fa;
 }
 
-.v.note {
-  font-size: 14px;
-  color: #c9d1ea;
-}
-
-/* ---------- Mini botão ---------- */
 .mini {
   height: 32px;
-  padding: 0 11px;
-  border-radius: var(--radius);
+  padding: 0 12px;
+  border-radius: 10px;
   color: var(--mut);
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
   border: none;
   cursor: pointer;
   font-size: 12.5px;
+  transition: all 0.15s ease;
 }
 
 .mini:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- Meta ---------- */
 .meta {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin: 0 28px 28px;
 }
 
 .chip {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
+  padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid var(--border-soft);
-  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  background: rgba(2, 4, 12, 0.35);
   font-size: 12.5px;
-  color: var(--mut);
+  color: var(--text-soft);
 }
 
 .chip svg {
   width: 14px;
   height: 14px;
-  color: var(--blue);
+  color: #60a5fa;
 }
 
 /* ---------- Toast ---------- */
@@ -565,12 +622,12 @@ nav {
   transform: translate(-50%, 20px);
   opacity: 0;
   pointer-events: none;
-  padding: 10px 16px;
-  border-radius: var(--radius);
+  padding: 10px 18px;
+  border-radius: 999px;
   background: rgba(10, 15, 34, 0.95);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  transition: .25s;
+  border: 1px solid var(--glass-border-hover);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: 0.25s ease;
   z-index: 100;
 }
 
@@ -579,78 +636,76 @@ nav {
   transform: translate(-50%, 0);
 }
 
-/* ---------- Responsividade Avançada (Mobile, Tablets e Desktops) ---------- */
-@media (max-width: 1100px) {
-  .app {
-    padding: 8px;
-    gap: 8px;
-  }
+/* ---------- Responsividade (Tablet e Mobile) ---------- */
+@media (max-width: 960px) {
+  .sidebar,
   .panel.side {
-    flex: 1;
+    flex: 0 0 220px;
   }
-  .panel.detail {
-    flex: 1;
+  .dh {
+    padding-bottom: 4px;
   }
 }
 
-@media (max-width: 680px) {
-  html, body {
+@media (max-width: 720px) {
+  html, body, #root {
     overflow-y: auto !important;
+    height: auto !important;
   }
+
   .app {
-    padding: 8px;
-    gap: 8px;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    padding: 12px;
+    gap: 12px;
   }
-  .panel {
-    width: 100%;
-    max-height: none !important;
-  }
+
+  .sidebar,
   .panel.side {
-    order: 1;
+    flex: none;
+    width: 100%;
+    height: auto;
   }
+
   .side-foot {
     display: none;
   }
-  nav {
+
+  nav,
+  .sidebar-nav {
     flex-direction: row;
     overflow-x: auto;
-    padding: 8px;
-    gap: 6px;
+    padding: 8px 12px 12px;
+    gap: 8px;
   }
+
   .nav {
     width: auto;
     white-space: nowrap;
-    padding: 8px 12px;
+    padding: 9px 14px;
   }
-  .panel.list-panel {
-    order: 2;
-    max-height: 380px;
+
+  .main-panel {
+    height: auto;
+    overflow: visible;
   }
-  .list {
-    max-height: 280px;
+
+  .list-panel {
+    flex: none;
+    max-height: 360px; /* Mantém scroll interno na lista mesmo no celular */
   }
+
+  .detail-panel,
   .panel.detail {
-    order: 3;
-    min-height: auto;
+    flex: none;
+    height: auto;
+    overflow: visible;
   }
-  .dh {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px;
-  }
+
   .acts {
     margin-left: 0;
     width: 100%;
-    justify-content: flex-start;
-  }
-  .fields, .meta {
-    margin: 0 16px 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    animation: none !important;
   }
 }
