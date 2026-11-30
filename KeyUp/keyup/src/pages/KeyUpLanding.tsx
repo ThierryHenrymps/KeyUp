@@ -44,18 +44,25 @@ function Reveal({
   children,
   delay = 0,
   className,
+  whileInView: customWhileInView,
+  viewport: customViewport,
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
+  whileInView?: { opacity?: number; y?: number };
+  viewport?: { once?: boolean; margin?: string };
 }) {
   const reduce = useReducedMotion();
+  const defaultWhileInView = { opacity: 1, y: 0 };
+  const defaultViewport = { once: true, margin: "-60px" };
+
   return (
     <motion.div
       className={className}
       initial={reduce ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      whileInView={customWhileInView || defaultWhileInView}
+      viewport={customViewport || defaultViewport}
       transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
@@ -68,13 +75,29 @@ function Header() {
   const [, setScrolled] = useState(false);
 
   useEffect(() => {
+    // Ensure smooth scroll behavior (CSS fallback)
+    document.documentElement.style.scrollBehavior = "smooth";
+    document.body.style.scrollBehavior = "smooth";
+
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.documentElement.style.scrollBehavior = "";
+      document.body.style.scrollBehavior = "";
+    };
   }, []);
 
   useEffect(() => {
+    if (window.scrollY > 16) {
+      document.querySelector(".nav")?.classList.add("is-scrolled");
+    } else {
+      document.querySelector(".nav")?.classList.remove("is-scrolled");
+    }
+  }, []);
+
+    useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
@@ -383,7 +406,13 @@ function Features() {
         </Reveal>
         <div className="features">
           {features.map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.08} className="feature glass">
+            <Reveal
+              key={f.title}
+              delay={i * 0.08}
+              className="feature glass"
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, margin: "-60px" }}
+            >
               <span className="f-icon">
                 <Icon name={f.icon} size={22} />
               </span>
@@ -406,11 +435,11 @@ function Security() {
   return (
     <section id="sistemas" className="section section-security">
       <div className="container split">
-        <Reveal className="split-head">
+        <Reveal className="split-head" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px" }}>
           <span className="eyebrow">Arquitetura Zero-Knowledge</span>
           <h2 className="security-title">Privacidade não é um recurso. É o ponto de partida.</h2>
         </Reveal>
-        <Reveal delay={0.1}>
+        <Reveal delay={0.1} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px" }}>
           <ul className="checks">
             {pts.map((p) => (
               <li key={p}>
@@ -431,7 +460,7 @@ function About() {
   return (
     <section id="sobre" className="section section-cta">
       <div className="container">
-        <Reveal className="cta-box glass">
+        <Reveal className="cta-box glass" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px" }}>
           <h2>Comece a proteger o que importa.</h2>
           <p>Crie seu cofre em poucos minutos e mantenha tudo sob seu controle.</p>
           <a href="/cadastro" className="btn btn-primary btn-lg">
