@@ -18,6 +18,7 @@ Mais do que um gerenciador de senhas, a proposta é desenvolver um cofre digital
 
 <img width="1887" height="896" alt="image" src="https://github.com/user-attachments/assets/29fd7d07-ca70-4c58-b72d-b3584451364d" />
 <img width="1905" height="906" alt="image" src="https://github.com/user-attachments/assets/cf1a283e-5cec-48ee-871e-c86915a9d612" />
+<img width="1915" height="902" alt="image" src="https://github.com/user-attachments/assets/aaa53380-7a69-4357-95e9-b54d6ead47f0" />
 
 
 
