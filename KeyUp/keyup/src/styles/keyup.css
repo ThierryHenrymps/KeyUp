@@ -1,14 +1,8 @@
-/* ---------- Reset Global e Full-Viewport (Zero Bordas Laterais) ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html,
 body,
 #root {
   width: 100%;
+  height: 100%;
   min-height: 100vh;
   margin: 0 !important;
   padding: 0 !important;
@@ -21,9 +15,9 @@ body,
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
-  overflow-x: clip;
+  overflow-x: hidden !important;
+  overflow-y: auto !important; 
 }
-
 section,
 footer {
   scroll-margin-top: 84px;
@@ -51,6 +45,7 @@ footer {
 .page {
   position: relative;
   width: 100%;
+  height: auto;          
   min-height: 100vh;
   margin: 0;
   padding: 0;
@@ -58,6 +53,7 @@ footer {
   background-color: var(--bg-base);
   color: var(--text-pure);
   isolation: isolate;
+  overflow: visible;     
 }
 
 .container {
@@ -67,7 +63,7 @@ footer {
   padding-inline: clamp(1.5rem, 4.5vw, 4rem);
 }
 
-/* ---------- Fundo Estilo KeyUp (Arcos e Ondas Azuis no Preto Profundo) ---------- */
+/* ---------- Fundo Arcos e Ondas Azuis no Preto Profundo ---------- */
 .bg {
   position: fixed;
   inset: 0;
@@ -375,7 +371,7 @@ footer {
   box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
 }
 
-/* Correção aplicada aqui para garantir o alinhamento horizontal */
+/* alinhamento horizontal */
 .nav-links {
   display: flex !important;
   flex-direction: row !important;

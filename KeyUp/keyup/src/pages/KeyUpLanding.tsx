@@ -75,7 +75,7 @@ function Header() {
   const [, setScrolled] = useState(false);
 
   useEffect(() => {
-    // Ensure smooth scroll behavior (CSS fallback)
+
     document.documentElement.style.scrollBehavior = "smooth";
     document.body.style.scrollBehavior = "smooth";
 
@@ -112,12 +112,7 @@ function Header() {
     };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+
 
   const closeMenu = () => setMenuOpen(false);
 
