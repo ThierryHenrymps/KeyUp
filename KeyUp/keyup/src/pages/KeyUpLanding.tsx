@@ -135,7 +135,7 @@ function Header() {
         </nav>
 
         <div className="nav-actions">
-          <a href="/dashboard" className="btn btn-ghost">
+          <a href="/login" className="btn btn-ghost">
             Acessar minha conta
           </a>
           <a href="/cadastro" className="btn btn-primary">

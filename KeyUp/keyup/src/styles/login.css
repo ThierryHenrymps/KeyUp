@@ -1,0 +1,118 @@
+/* ---------- Login Page ---------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-space) 1rem;
+}
+
+/* ---------- Auth Container ---------- */
+.auth-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ---------- Auth Box ---------- */
+.auth-box {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: clamp(2rem, 5vw, 3rem);
+}
+
+/* ---------- Auth Header ---------- */
+.auth-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+/* ---------- Auth Illustration ---------- */
+.auth-illustration {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Auth Description ---------- */
+.auth-description {
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Auth Form ---------- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ---------- Auth Footer ---------- */
+.auth-footer {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ---------- Auth Link ---------- */
+.auth-link {
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+.auth-link:hover {
+  color: var(--accent-indigo);
+}
+
+/* ---------- Gradient Color 2 ---------- */
+.bg-color2 {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+/* ---------- Gmail Style Button ---------- */
+.btn-gmail {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #c3c3c3;
+}
+.btn-gmail:hover {
+  border-color: #b3b3b3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Apple Style Button ---------- */
+.btn-apple {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+}
+.btn-apple:hover {
+  background: #333333;
+  border-color: #333333;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- State Classes ---------- */
+.locked-out {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.success-flash {
+  animation: success 0.5s ease;
+}
+
+@keyframes success {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
