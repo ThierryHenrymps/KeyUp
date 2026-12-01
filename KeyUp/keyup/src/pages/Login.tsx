@@ -57,7 +57,7 @@ export default function Login() {
       
       // In a real app, would authenticate here
       // For demo: accept henry@gmail / vick3110
-      const isValid = values.email === "henry@gmail" && values.password === "vick3110";
+      const isValid = values.email === "henry@gmail.com" && values.password === "vick3110";
       
       if (isValid) {
         // Login successful - redirect to dashboard
@@ -98,20 +98,13 @@ export default function Login() {
         <div className="auth-box">
           <div className="auth-header">
             <div className="login-illustration">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="auth-lock"
-                aria-hidden="true"
-              >
-                <rect x="3" y="11" width="18" height="18" rx="2" ry="2" />
-                <path d="M7 11V8a4 4 0 018 0v3" />
-                <path d="M12 3v7l5-5" />
-              </svg>
+              <img
+                src="src/assets/logoKeyUp.png"
+                alt="KeyUp"
+                width={150}
+                height={150}
+                style={{ objectFit: 'contain' }}
+              />
             </div>
             <h2>Entrar na sua conta</h2>
             <p className="auth-description">
@@ -123,24 +116,24 @@ export default function Login() {
             <div className="form-group">
               <Input
                 type="email"
-                placeholder="Seu e-mail"
+                placeholder="digite seu email"
                 value={values.email}
                 onChange={(e) =>
                   setValues({ ...values, email: e.target.value })
                 }
-                error={values.email ? null : "Digite seu e-mail"}
+               
               />
             </div>
 
             <div className="form-group">
               <Input
                 type="password"
-                placeholder="Sua senha"
+                placeholder="digite sua senha"
                 value={values.password}
                 onChange={(e) =>
                   setValues({ ...values, password: e.target.value })
                 }
-                error={values.password ? null : "Digite sua senha"}
+                
               />
             </div>
 
@@ -175,12 +168,27 @@ export default function Login() {
                   <svg
                     width={20}
                     height={20}
-                    viewBox="0 0 24 24"
-                    fill="#ffb400"
-                    stroke="none"
+                    viewBox="0 0 48 48"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
-                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h6.01c1.66 0 2.4 1.36 2.4 3.35 0 1.26-.6 2.25-1.6 2.25H5.41c-.1 0-.2-.02-.29-.03l-6.17-1.55c-.49.16-1.02.24-1.58.24-1.66 0-2.56-1.46-2.43-3.35h6.32c-.22-.61-.35-1.29-.35-1.83 0-1.65.8-3.62 2.03-4.83H2.85C.94 5.94 0 11.92 0 18.86c0 3.43 2.32 6.03 5.33 6.78L12 21.75l7.2-3.42c3.01.75 5.33-3.33 5.33-6.78 0-1.61-.56-3.08-1.5-4.22zm-11.4-2.35c0-.37.02-.73.06-1.07h1.8c.31 0 .62.07.93.22l3.46-1.73c.52-.26.99-.53 1.36-.88 1.06-.92.78-2.25.19-3.27L12 3.05l-2.08-2.16c-.76-.79-1.79-1.19-2.95-1.19-2.51 0-3.6 2.06-3.6 4.77 0 .66.12 1.29.35 1.87l3.52 1.76c.56.29.86.73.95 1.27.06.46.03 1.01-.07 1.55h-1.8c-.13 0-.27.02-.4.06l-3.46 1.73c-.53.26-1 .6-1.36 1.02-1.05.94-.77 2.23.18 3.27l2.08 2.16 2.08-2.16c.76-.79 1.79-1.19 2.95-1.19 1.1 0 2.14.37 2.95 1.19l2.08 2.16c.88.97.9 2.41.12 3.27l-3.52 1.76c-.58.5-1.23.88-1.96 1.07h1.8c-.47 0-.89-.14-1.27-.45z" />
+                    <path
+                      fill="#4285F4"
+                      d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4 6v5h6.5c3.8-3.5 6.1-8.6 6.1-14.7Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.5-5c-1.8 1.2-4.1 1.9-7 1.9-5.3 0-9.8-3.6-11.4-8.4H5.9v5.2C9.3 39.5 16.1 44 24 44Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.7-5.2Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4 16.1 4 9.3 8.5 5.9 15.1l6.7 5.2c1.6-4.8 6.1-8.4 11.4-8.4Z"
+                    />
                   </svg>
+
                   <span>Gmail</span>
                 </Button>
               )}
@@ -196,10 +204,10 @@ export default function Login() {
                     width={20}
                     height={20}
                     viewBox="0 0 24 24"
-                    fill="#000000"
-                    stroke="none"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l-6.18 3.25L7 9.27l-5 4.87 1.18 6.88L2 17.57l6.81-3.54L12 2z" />
+                    <path d="M17.05 12.54c-.02-2.05 1.67-3.03 1.75-3.08-.95-1.39-2.42-1.58-2.94-1.6-1.25-.13-2.46.74-3.09.74-.64 0-1.62-.72-2.66-.7-1.36.02-2.62.8-3.32 2.04-1.42 2.46-.36 6.08 1.02 8.08.68.98 1.48 2.08 2.53 2.04 1.02-.04 1.4-.66 2.63-.66 1.22 0 1.58.66 2.65.64 1.1-.02 1.79-1 2.46-1.98.78-1.13 1.1-2.23 1.12-2.29-.02-.01-2.13-.82-2.15-3.23ZM15.03 6.54c.55-.67.92-1.59.82-2.51-.8.03-1.77.54-2.34 1.2-.51.59-.96 1.53-.84 2.43.89.07 1.8-.45 2.36-1.12Z" />
                   </svg>
                   <span>Apple ID</span>
                 </Button>
