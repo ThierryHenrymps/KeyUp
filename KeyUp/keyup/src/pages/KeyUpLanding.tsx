@@ -72,10 +72,9 @@ function Reveal({
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-
     document.documentElement.style.scrollBehavior = "smooth";
     document.body.style.scrollBehavior = "smooth";
 
@@ -90,19 +89,11 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    if (window.scrollY > 16) {
-      document.querySelector(".nav")?.classList.add("is-scrolled");
-    } else {
-      document.querySelector(".nav")?.classList.remove("is-scrolled");
-    }
-  }, []);
-
-    useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     const onResize = () => {
-      if (window.innerWidth > 860) setMenuOpen(false);
+      if (window.innerWidth > 992) setMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize);
@@ -112,12 +103,10 @@ function Header() {
     };
   }, []);
 
-
-
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="nav">
+    <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="container nav-inner">
         <div className="flex items-center gap-2">
           <a href="#inicio" className="brand" aria-label="KeyUp" onClick={closeMenu}>
@@ -173,7 +162,7 @@ function Header() {
                 <a href="#sobre" onClick={closeMenu}>Sobre</a>
               </nav>
               <div className="mobile-actions">
-                <a href="/app" className="btn btn-glass btn-block" onClick={closeMenu}>
+                <a href="/login" className="btn btn-glass btn-block" onClick={closeMenu}>
                   Acessar minha conta
                 </a>
                 <a href="/cadastro" className="btn btn-primary btn-block" onClick={closeMenu}>
