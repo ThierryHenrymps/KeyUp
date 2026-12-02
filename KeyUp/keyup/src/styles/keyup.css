@@ -1227,6 +1227,34 @@ footer {
   }
 }
 
+/* Navbar vertical phone safety - ensure no content cutoff */
+@media (max-width: 480px) and (orientation: portrait) {
+  .nav-toggle {
+    z-index: 50;
+  }
+
+  .mobile-drawer {
+    top: 76px;
+    bottom: 0;
+  }
+
+  .mobile-links a {
+    padding-inline: 1rem;
+    font-size: 1rem;
+  }
+
+  .mobile-actions .btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Evitar overflow horizontal */
+  .nav,
+  .nav * {
+    box-sizing: border-box;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bg .b1,
   .bg .b2 {
