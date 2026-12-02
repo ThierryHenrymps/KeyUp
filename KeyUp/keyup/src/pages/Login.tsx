@@ -98,6 +98,7 @@ export default function Login() {
         <div className="auth-box">
           <div className="auth-header">
             <div className="login-illustration">
+        {/* Glass Orbs Background */}     <div className="glass-orb orb-1" />      <div className="glass-orb orb-2" />
               <img
                 src="src/assets/logoKeyUp.png"
                 alt="KeyUp"

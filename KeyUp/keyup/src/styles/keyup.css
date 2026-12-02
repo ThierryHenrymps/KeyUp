@@ -1055,6 +1055,12 @@ footer {
     margin-inline: auto;
     width: 100%;
   }
+
+  /* Melhoria: CTA buttons empilhados e centralizados */
+  .hero-cta .btn-primary,
+  .hero-cta .btn-glass {
+    width: 100%;
+  }
 }
 
 @media (min-width: 861px) {
@@ -1086,6 +1092,20 @@ footer {
   .stage-phone {
     width: 195px;
     right: 0;
+  }
+
+  /* Melhoria: Ajuste fino do stage phone e features */
+  .stage-phone {
+    width: 200px;
+  }
+
+  .features {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .features .feature {
+    padding: 1.5rem 1rem;
   }
 }
 
@@ -1134,6 +1154,29 @@ footer {
     top: 45%;
     right: -2%;
   }
+
+  /* Melhoria: Hero section em coluna única em telas menores */
+  .hero-copy {
+    padding: 0 1rem;
+  }
+
+  .hero-copy h1 {
+    font-size: 2.8rem;
+  }
+
+  .hero-copy p {
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-cta .btn {
+    width: 100%;
+  }
 }
 
 @media (max-width: 390px) {
@@ -1147,6 +1190,20 @@ footer {
 
   .stage-phone {
     width: 200px;
+  }
+
+  /* Melhoria: Texto e CTA ainda mais comprimidos para telas muito pequenas */
+  .hero-copy p {
+    font-size: 0.95rem;
+  }
+
+  .hero-cta {
+    gap: 0.5rem;
+  }
+
+  .hero-cta .btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8125rem;
   }
 }
 
