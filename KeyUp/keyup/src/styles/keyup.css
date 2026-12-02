@@ -1207,6 +1207,26 @@ footer {
   }
 }
 
+/* Queries específicas para orientação vertical de telefones */
+@media (max-width: 480px) and (orientation: portrait) {
+  .hero-copy h1 {
+    font-size: 2rem;
+  }
+
+  .hero-copy p {
+    font-size: 0.9rem;
+  }
+
+  .hero-cta .btn {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.75rem;
+  }
+
+  .stage-phone {
+    width: 180px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bg .b1,
   .bg .b2 {
