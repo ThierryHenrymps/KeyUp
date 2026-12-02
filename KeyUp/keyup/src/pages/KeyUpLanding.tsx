@@ -8,6 +8,7 @@ import {
   useTransform,
 } from "framer-motion";
 import "./../styles/keyup.css";
+import logoKeyUp from "../assets/logoKeyUp.png";
 
 type IconName = "key" | "lock" | "file" | "note" | "shield" | "sync" | "check" | "menu" | "close";
 const paths: Record<IconName, ReactNode> = {
@@ -110,7 +111,7 @@ function Header() {
       <div className="container nav-inner">
         <div className="flex items-center gap-2">
           <a href="#inicio" className="brand" aria-label="KeyUp" onClick={closeMenu}>
-            <img src="src/assets/logoKeyUp.png" className="brand-mark" alt="KeyUp logo" width={34} height={34} />
+            <img src={logoKeyUp} className="brand-mark" alt="KeyUp logo" width={34} height={34} />
             <span>KeyUp</span>
           </a>
         </div>

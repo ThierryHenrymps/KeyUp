@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import "./../styles/login.css";
+import logoKeyUp from "../assets/logoKeyUp.png";
 
 type LoginFormValues = {
   email: string;
@@ -100,7 +101,7 @@ export default function Login() {
             <div className="login-illustration">
         {/* Glass Orbs Background */}     <div className="glass-orb orb-1" />      <div className="glass-orb orb-2" />
               <img
-                src="src/assets/logoKeyUp.png"
+                src={logoKeyUp}
                 alt="KeyUp"
                 width={150}
                 height={150}
