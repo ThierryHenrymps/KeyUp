@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { initialItems } from "./data";
 import type { Filter, VaultItem } from "./types";
+import logoKeyUp from "../assets/logoKeyUp.png";
 import "./dashboard.css";
 
 /* ---------- ícones ---------- */
@@ -147,9 +148,13 @@ function Sidebar({ items, filter, onFilter }: { items: VaultItem[]; filter: Filt
   return (
     <aside className="panel side">
       <div className="brand">
-        <div className="logo">
-          <Icon name="key" size={16} />
-        </div>
+        <img
+          src={logoKeyUp}
+          className="brand-mark"
+          alt="KeyUp logo"
+          width={34}
+          height={34}
+        />
         KeyUp
       </div>
       <nav aria-label="Categorias">
