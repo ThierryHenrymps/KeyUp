@@ -4,6 +4,18 @@ import { Button } from "../components/ui/Button";
 import "./../styles/login.css";
 import logoKeyUp from "../assets/logoKeyUp.png";
 
+// Script injection protection - sanitize inputs to neutralize XSS attempts
+const sanitizeInput = (value: string): string => {
+  // Neutralize common XSS patterns
+  const cleaned = value
+    .replace(/<[^>]*>/g, "") // Remove HTML tags
+    .replace(/javascript:/gi, "") // Remove javascript: protocol
+    .replace(/on\w+\s*=/gi, "") // Remove event handlers like onClick=
+    .replace(/[\x00-\x1f\x7f]/g, "") // Remove control characters
+    .trim();
+  return cleaned;
+};
+
 type LoginFormValues = {
   email: string;
   password: string;
@@ -121,7 +133,7 @@ export default function Login() {
                 placeholder="digite seu email"
                 value={values.email}
                 onChange={(e) =>
-                  setValues({ ...values, email: e.target.value })
+                  setValues({ ...values, email: sanitizeInput(e.target.value) })
                 }
                
               />
@@ -133,7 +145,7 @@ export default function Login() {
                 placeholder="digite sua senha"
                 value={values.password}
                 onChange={(e) =>
-                  setValues({ ...values, password: e.target.value })
+                  setValues({ ...values, password: sanitizeInput(e.target.value) })
                 }
                 
               />
