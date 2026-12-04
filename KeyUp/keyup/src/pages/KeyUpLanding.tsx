@@ -128,7 +128,7 @@ function Header() {
           <a href="/login" className="btn btn-ghost">
             Acessar minha conta
           </a>
-          <a href="/cadastro" className="btn btn-primary">
+          <a href="/login" className="btn btn-primary">
             Começar agora
           </a>
         </div>
@@ -166,7 +166,7 @@ function Header() {
                 <a href="/login" className="btn btn-glass btn-block" onClick={closeMenu}>
                   Acessar minha conta
                 </a>
-                <a href="/cadastro" className="btn btn-primary btn-block" onClick={closeMenu}>
+                <a href="/login" className="btn btn-primary btn-block" onClick={closeMenu}>
                   Começar agora
                 </a>
               </div>
