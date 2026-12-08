@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logoKeyUp.png" alt="KeyUp" width="120">
+  <img src="/KeyUp/assets/logoKeyUp.png" alt="KeyUp" width="120">
 </p>
 
 <h1 align="center">KeyUp</h1>
