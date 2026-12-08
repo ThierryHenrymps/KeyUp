@@ -1,30 +1,19 @@
-interface InputProps {
-  type?: string;
-  placeholder: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  error?: string | null;
-}
+import type { InputHTMLAttributes } from "react";
 
-export const Input = ({
-  type = "text",
-  placeholder,
-  value,
-  onChange,
-  error,
-}: InputProps) => {
+type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  error?: string | null;
+};
+
+export const Input = ({ type = "text", error, className, ...props }: InputProps) => {
   return (
     <div className="input-wrapper">
       <input
         type={type}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        className="input-field"
+        className={["input-field", className].filter(Boolean).join(" ")}
+        aria-invalid={error ? true : undefined}
+        {...props}
       />
-      {error && (
-        <span className="input-error">{error}</span>
-      )}
+      {error && <span className="input-error">{error}</span>}
     </div>
   );
 };

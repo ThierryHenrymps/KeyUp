@@ -128,7 +128,7 @@ function Header() {
           <a href="/login" className="btn btn-ghost">
             Acessar minha conta
           </a>
-          <a href="/login" className="btn btn-primary">
+          <a href="/register" className="btn btn-primary">
             Começar agora
           </a>
         </div>
@@ -166,7 +166,7 @@ function Header() {
                 <a href="/login" className="btn btn-glass btn-block" onClick={closeMenu}>
                   Acessar minha conta
                 </a>
-                <a href="/login" className="btn btn-primary btn-block" onClick={closeMenu}>
+                <a href="/register" className="btn btn-primary btn-block" onClick={closeMenu}>
                   Começar agora
                 </a>
               </div>
@@ -448,7 +448,7 @@ function About() {
         <Reveal className="cta-box glass" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px" }}>
           <h2>Comece a proteger o que importa.</h2>
           <p>Crie seu cofre em poucos minutos e mantenha tudo sob seu controle.</p>
-          <a href="/cadastro" className="btn btn-primary btn-lg">
+          <a href="/register" className="btn btn-primary btn-lg">
             Começar agora
           </a>
         </Reveal>

@@ -1,5 +1,6 @@
 import "./styles/keyup.css";
 import App from "./App";
+import { AuthProvider } from "./auth/AuthProvider";
 import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 
@@ -8,7 +9,9 @@ const container = document.getElementById("root");
 if (container) {
   createRoot(container).render(
     <StrictMode>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </StrictMode>,
   );
 } else {

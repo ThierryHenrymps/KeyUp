@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useAuth } from "../auth/authContext";
+import { navigate } from "../lib/router";
 import { initialItems } from "./data";
 import type { Filter, VaultItem } from "./types";
 import logoKeyUp from "../assets/logoKeyUp.png";
@@ -139,6 +141,26 @@ function ItemIcon({ item, size = 36 }: { item: VaultItem; size?: number }) {
   );
 }
 
+function AccountBar() {
+  const { session, logout } = useAuth();
+  if (!session) return null;
+  const leave = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+  return (
+    <div className="account">
+      <div className="account-info">
+        <b title={session.user.name}>{session.user.name}</b>
+        <small title={session.user.email}>{session.user.email}</small>
+      </div>
+      <button className="account-logout" onClick={leave}>
+        Sair
+      </button>
+    </div>
+  );
+}
+
 function Sidebar({ items, filter, onFilter }: { items: VaultItem[]; filter: Filter; onFilter: (f: Filter) => void }) {
   const score = useMemo(() => {
     const pw = items.filter((i) => i.password);
@@ -186,6 +208,7 @@ function Sidebar({ items, filter, onFilter }: { items: VaultItem[]; filter: Filt
             Sincronizado agora
           </div>
         </div>
+        <AccountBar />
       </div>
     </aside>
   );
