@@ -8,6 +8,8 @@
   Gerenciador de senhas, notas e arquivos com arquitetura <strong>Zero-Knowledge</strong>.<br>
   Tudo é cifrado no navegador. O servidor só guarda dados que ele mesmo não consegue ler.
 </p>
+<img width="1600" height="775" alt="image" src="https://github.com/user-attachments/assets/a6ce1aed-8828-49b6-b58e-2b0af41fe299" />
+<img width="1600" height="770" alt="image" src="https://github.com/user-attachments/assets/b4cd5139-6354-4c8c-aed0-7a7818e5d987" />
 
 <p align="center">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-orange">
