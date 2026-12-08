@@ -15,7 +15,7 @@ public class Vault {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(name = "encrypted_vault_key", nullable = false)
+    @Column(name = "encrypted_vault_key", nullable = false, columnDefinition = "TEXT")
     private String encryptedVaultKey;
 
     @Column(name = "kdf_salt", nullable = false)

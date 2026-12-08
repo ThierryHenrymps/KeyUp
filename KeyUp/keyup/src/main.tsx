@@ -1,11 +1,16 @@
 import "./styles/keyup.css";
 import App from "./App";
-import { hydrateRoot } from "react-dom/client";
-import * as React from "react";
+import { createRoot } from "react-dom/client";
+import { StrictMode } from "react";
 
+// A pagina nao e renderizada no servidor (o #root chega vazio), entao usamos createRoot e nao hydrateRoot.
 const container = document.getElementById("root");
 if (container) {
-  hydrateRoot(container, <React.StrictMode><App /></React.StrictMode>);
+  createRoot(container).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
 } else {
   console.error("Root container not found");
 }
