@@ -15,9 +15,6 @@ public class PasswordEntry {
     @Column(name = "encrypted_data", nullable = false, columnDefinition = "TEXT")
     private String encryptedData;
 
-    @Column(length = 80)
-    private String category;
-
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -48,14 +45,6 @@ public class PasswordEntry {
 
     public void setEncryptedData(String encryptedData) {
         this.encryptedData = encryptedData;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
-        this.category = category;
     }
 
     public LocalDateTime getCreatedAt() {

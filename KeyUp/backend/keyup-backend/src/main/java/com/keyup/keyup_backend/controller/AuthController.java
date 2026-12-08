@@ -2,6 +2,8 @@ package com.keyup.keyup_backend.controller;
 
 import com.keyup.keyup_backend.dto.AuthResponse;
 import com.keyup.keyup_backend.dto.LoginRequest;
+import com.keyup.keyup_backend.dto.PreloginRequest;
+import com.keyup.keyup_backend.dto.PreloginResponse;
 import com.keyup.keyup_backend.dto.RegisterRequest;
 import com.keyup.keyup_backend.dto.UserResponse;
 import com.keyup.keyup_backend.service.AuthService;
@@ -27,6 +29,11 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
+    }
+
+    @PostMapping("/prelogin")
+    public PreloginResponse prelogin(@Valid @RequestBody PreloginRequest request) {
+        return authService.prelogin(request.email());
     }
 
     @PostMapping("/login")

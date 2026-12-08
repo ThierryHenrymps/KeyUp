@@ -14,5 +14,7 @@ public interface VaultRepository extends JpaRepository<Vault, UUID> {
     /** Busca restrita ao dono: impede acessar o cofre de outro usuario pelo id. */
     Optional<Vault> findByIdAndUser_Id(UUID id, UUID userId);
 
+    Optional<Vault> findFirstByUser_Id(UUID userId);
+
     long countByUser_Id(UUID userId);
 }

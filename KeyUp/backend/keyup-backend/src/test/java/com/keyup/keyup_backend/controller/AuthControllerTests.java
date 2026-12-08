@@ -1,18 +1,9 @@
 package com.keyup.keyup_backend.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.keyup.keyup_backend.TestcontainersConfiguration;
-import com.keyup.keyup_backend.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
+import com.keyup.keyup_backend.ApiTestSupport;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -23,24 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-class AuthControllerTests {
-
-    private static final String PASSWORD = "senha-mestra-forte-123";
-
-    @Autowired
-    private MockMvc mvc;
-
-    @Autowired
-    private UserRepository users;
-
-    @BeforeEach
-    void cleanDatabase() {
-        users.deleteAll();
-    }
+class AuthControllerTests extends ApiTestSupport {
 
     @Test
     void registerCreatesUserWithArgon2idHashAndNeverReturnsIt() throws Exception {
@@ -60,7 +34,7 @@ class AuthControllerTests {
         register("Ana", "ana@example.com", PASSWORD).andExpect(status().isCreated());
         register("Ana 2", "ANA@example.com", PASSWORD)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("E-mail ja cadastrado."));
+                .andExpect(jsonPath("$.detail").value("E-mail já cadastrado."));
     }
 
     @Test
@@ -96,10 +70,10 @@ class AuthControllerTests {
 
         login("ana@example.com", "senha-errada-123456")
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.detail").value("E-mail ou senha invalidos."));
+                .andExpect(jsonPath("$.detail").value("E-mail ou senha inválidos."));
         login("ninguem@example.com", PASSWORD)
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.detail").value("E-mail ou senha invalidos."));
+                .andExpect(jsonPath("$.detail").value("E-mail ou senha inválidos."));
     }
 
     @Test
@@ -109,15 +83,29 @@ class AuthControllerTests {
                 .andExpect(status().isUnauthorized());
     }
 
-    private ResultActions register(String name, String email, String password) throws Exception {
-        String json = """
-                {"name":"%s","email":"%s","password":"%s"}""".formatted(name, email, password);
-        return mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(json));
+    @Test
+    void registerRequiresEncryptedVaultKey() throws Exception {
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Ana","email":"ana@example.com","password":"%s","vault":{"encryptedVaultKey":"texto puro","kdfSalt":"%s"}}"""
+                                .formatted(PASSWORD, SALT)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['vault.encryptedVaultKey']").exists());
     }
 
-    private ResultActions login(String email, String password) throws Exception {
-        String json = """
-                {"email":"%s","password":"%s"}""".formatted(email, password);
-        return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(json));
+    @Test
+    void preloginReturnsRealSaltOrStableFakeSalt() throws Exception {
+        register("Ana", "ana@example.com", PASSWORD).andExpect(status().isCreated());
+
+        mvc.perform(post("/api/auth/prelogin").contentType(MediaType.APPLICATION_JSON).content(json("email", "ANA@example.com")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kdf").value("argon2id-v1"))
+                .andExpect(jsonPath("$.kdfSalt").value(SALT));
+
+        String first = mvc.perform(post("/api/auth/prelogin").contentType(MediaType.APPLICATION_JSON).content(json("email", "ninguem@example.com")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String second = mvc.perform(post("/api/auth/prelogin").contentType(MediaType.APPLICATION_JSON).content(json("email", "ninguem@example.com")))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(first).isEqualTo(second).doesNotContain(SALT);
     }
 }

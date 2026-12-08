@@ -10,6 +10,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
@@ -30,7 +33,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Dados invalidos.");
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Dados inválidos.");
         problem.setProperty("errors", errors);
         return problem;
     }
@@ -38,7 +41,32 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     ProblemDetail handleUnreadable() {
-        return problem(HttpStatus.BAD_REQUEST, "Corpo da requisicao invalido.");
+        return problem(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido.");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ProblemDetail handleBadId() {
+        // Id malformado na URL: tratado como inexistente, sem detalhar o motivo.
+        return problem(HttpStatus.NOT_FOUND, "Item não encontrado.");
+    }
+
+    @ExceptionHandler({InvalidFileException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ProblemDetail handleInvalidFile(InvalidFileException ex) {
+        return problem(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ProblemDetail handleMissingPart() {
+        return problem(HttpStatus.BAD_REQUEST, "Envie o arquivo e os metadados.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    ProblemDetail handleTooLarge() {
+        return problem(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo maior que o limite de 25 MB.");
     }
 
     @ExceptionHandler(EmailAlreadyInUseException.class)
@@ -50,7 +78,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     ProblemDetail handleIntegrity() {
-        return problem(HttpStatus.CONFLICT, "A operacao conflita com dados existentes.");
+        return problem(HttpStatus.CONFLICT, "A operação conflita com dados existentes.");
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
@@ -68,7 +96,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     ProblemDetail handleNoResource() {
-        return problem(HttpStatus.NOT_FOUND, "Recurso nao encontrado.");
+        return problem(HttpStatus.NOT_FOUND, "Recurso não encontrado.");
     }
 
     @ExceptionHandler(Exception.class)

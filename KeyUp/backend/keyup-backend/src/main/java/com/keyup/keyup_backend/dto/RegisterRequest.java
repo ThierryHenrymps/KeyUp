@@ -1,18 +1,21 @@
 package com.keyup.keyup_backend.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
  * Cadastro. O limite maximo da senha evita abuso do Argon2 com entradas enormes.
- * Na fase Zero-Knowledge, "password" passara a ser a chave de autenticacao derivada no cliente
- * (ver docs/SECURITY.md); o servidor trata o valor da mesma forma.
+ * "password" e a chave de autenticacao derivada no navegador (Argon2id + HKDF), nunca a senha mestra.
+ * Ver docs/SECURITY.md.
  */
 public record RegisterRequest(
         @NotBlank @Size(max = 120) String name,
         @NotBlank @Email @Size(max = 180) String email,
-        @NotBlank @Size(min = 12, max = 128) String password) {
+        @NotBlank @Size(min = 12, max = 128) String password,
+        @NotNull @Valid VaultSetupRequest vault) {
 
     public RegisterRequest {
         name = name == null ? null : name.trim();

@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# KeyUp — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19, TypeScript e Vite.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # http://localhost:5173, /api vai para o backend em localhost:8080
+npm test         # testes de criptografia, busca, gerador e tipo de arquivo
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Para apontar o proxy para outro backend: `KEYUP_API_PROXY=http://localhost:8081 npm run dev`.
+Em produção, defina `VITE_API_URL` com a URL da API.
+
+Teste ponta a ponta contra um backend rodando (cria contas de teste nesse banco):
+
+```bash
+KEYUP_E2E_API=http://localhost:8080/api npx vitest run src/e2e.test.ts
+```
+
+## Estrutura
+
+- `src/crypto/` — derivação de chaves (Argon2id + HKDF) e AES-256-GCM. Ver `docs/SECURITY.md`.
+- `src/services/` — uma camada por recurso (`authService`, `vaultService`, `passwordService`,
+  `noteService`, `fileService`); componentes não chamam `fetch` direto.
+- `src/lib/api.ts` — URL da API, token, erros e sessão expirada em um só lugar.
+- `src/auth/` — sessão em memória (token + chave do cofre).
+- `src/dash/` — o cofre: `useVault` (estado e operações), `parts/` (telas) e `forms/` (formulários).

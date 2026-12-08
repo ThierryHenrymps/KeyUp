@@ -40,7 +40,7 @@ function validate(mode: Mode, v: FormValues): FieldErrors {
 }
 
 export default function Login({ mode }: { mode: Mode }) {
-  const { login, register } = useAuth();
+  const { login, register, notice } = useAuth();
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +131,7 @@ export default function Login({ mode }: { mode: Mode }) {
             <h2>{isRegister ? "Criar sua conta" : "Entrar na sua conta"}</h2>
             <p className="auth-description">
               {isRegister
-                ? "Crie sua senha mestra. Ela protege todo o seu cofre."
+                ? "Crie sua senha mestra. Ela cifra todo o seu cofre e não pode ser recuperada: guarde-a bem."
                 : "Acesse seu cofre seguro e gerencie suas senhas e arquivos"}
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function Login({ mode }: { mode: Mode }) {
 
             <div className="auth-actions">
               <button type="submit" disabled={isLoading} className="btn-enter">
-                {isLoading ? (isRegister ? "Criando conta..." : "Entrando...") : isRegister ? "Criar conta" : "Entrar"}
+                {isLoading ? (isRegister ? "Criando cofre..." : "Abrindo cofre...") : isRegister ? "Criar conta" : "Entrar"}
               </button>
               <button
                 type="button"
@@ -269,9 +269,9 @@ export default function Login({ mode }: { mode: Mode }) {
               </Button>
             </div>
 
-            {error && (
+            {(error ?? notice) && (
               <div role="alert" style={{ textAlign: "center", marginTop: "0.5rem", fontSize: "0.875rem" }}>
-                {error}
+                {error ?? notice}
               </div>
             )}
           </form>

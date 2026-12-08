@@ -21,6 +21,6 @@ public class UserService {
     public UserResponse getById(UUID id) {
         return users.findById(id)
                 .map(UserResponse::from)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado."));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
     }
 }

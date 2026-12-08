@@ -47,3 +47,5 @@ application-local.yml
 
 # Docker local overrides
 docker-compose.override.yml
+# Arquivos do cofre (blobs cifrados) em desenvolvimento
+data/

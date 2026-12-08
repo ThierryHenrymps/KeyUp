@@ -13,20 +13,21 @@ public class SecureFile {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "encrypted_file_name", nullable = false, columnDefinition = "TEXT")
-    private String encryptedFileName;
+    /** Nome, pasta, tipo e observacoes do arquivo, cifrados no navegador. */
+    @Column(name = "encrypted_metadata", nullable = false, columnDefinition = "TEXT")
+    private String encryptedMetadata;
 
     @Column(name = "storage_key", nullable = false, columnDefinition = "TEXT")
     private String storageKey;
-
-    @Column(name = "mime_type", length = 120)
-    private String mimeType;
 
     @Column(name = "file_size")
     private Long fileSize;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vault_id", nullable = false)
@@ -37,6 +38,11 @@ public class SecureFile {
         createdAt = LocalDateTime.now();
     }
 
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
     public UUID getId() {
         return id;
     }
@@ -45,12 +51,12 @@ public class SecureFile {
         this.id = id;
     }
 
-    public String getEncryptedFileName() {
-        return encryptedFileName;
+    public String getEncryptedMetadata() {
+        return encryptedMetadata;
     }
 
-    public void setEncryptedFileName(String encryptedFileName) {
-        this.encryptedFileName = encryptedFileName;
+    public void setEncryptedMetadata(String encryptedMetadata) {
+        this.encryptedMetadata = encryptedMetadata;
     }
 
     public String getStorageKey() {
@@ -59,14 +65,6 @@ public class SecureFile {
 
     public void setStorageKey(String storageKey) {
         this.storageKey = storageKey;
-    }
-
-    public String getMimeType() {
-        return mimeType;
-    }
-
-    public void setMimeType(String mimeType) {
-        this.mimeType = mimeType;
     }
 
     public Long getFileSize() {
@@ -79,6 +77,10 @@ public class SecureFile {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
     public Vault getVault() {
