@@ -18,6 +18,10 @@ public class Vault {
     @Column(name = "encrypted_vault_key", nullable = false, columnDefinition = "TEXT")
     private String encryptedVaultKey;
 
+    /** Chave do cofre cifrada com a chave de recuperacao. Nula em contas antigas. */
+    @Column(name = "encrypted_vault_key_recovery", columnDefinition = "TEXT")
+    private String encryptedVaultKeyRecovery;
+
     @Column(name = "kdf_salt", nullable = false)
     private String kdfSalt;
 
@@ -51,6 +55,14 @@ public class Vault {
 
     public void setEncryptedVaultKey(String encryptedVaultKey) {
         this.encryptedVaultKey = encryptedVaultKey;
+    }
+
+    public String getEncryptedVaultKeyRecovery() {
+        return encryptedVaultKeyRecovery;
+    }
+
+    public void setEncryptedVaultKeyRecovery(String encryptedVaultKeyRecovery) {
+        this.encryptedVaultKeyRecovery = encryptedVaultKeyRecovery;
     }
 
     public String getKdfSalt() {

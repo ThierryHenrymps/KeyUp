@@ -6,22 +6,44 @@ import logoKeyUp from "../assets/logoKeyUp.png";
 import { useAuth } from "../auth/authContext";
 import { ApiError } from "../lib/api";
 import { navigate } from "../lib/router";
+import { isValidRecoveryKey } from "../crypto/vaultCrypto";
 
-type Mode = "login" | "register";
+type Mode = "login" | "register" | "recover";
 
 type FormValues = {
   name: string;
   email: string;
+  recoveryKey: string;
   password: string;
   confirmPassword: string;
 };
 
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
 
-const EMPTY: FormValues = { name: "", email: "", password: "", confirmPassword: "" };
+const EMPTY: FormValues = { name: "", email: "", recoveryKey: "", password: "", confirmPassword: "" };
 const MIN_PASSWORD = 12;
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 5 * 60_000;
+
+const TEXT: Record<Mode, { title: string; description: string; submit: string; loading: string }> = {
+  login: {
+    title: "Entrar na sua conta",
+    description: "Acesse seu cofre seguro e gerencie suas senhas e arquivos",
+    submit: "Entrar",
+    loading: "Abrindo cofre...",
+  },
+  register: {
+    title: "Criar sua conta",
+    description:
+      "Crie sua senha mestra: ela cifra todo o seu cofre. Depois do cadastro você recebe uma chave de recuperação para o caso de esquecê-la.",
+    submit: "Criar conta",
+    loading: "Criando cofre...",
+  },
+  recover: {
+    title: "Recuperar acesso",
+    description: "Use a chave de recuperação que você guardou no cadastro para criar uma senha mestra nova. Seus itens continuam no cofre.",
+    submit: "Redefinir senha",
+    loading: "Redefinindo...",
+  },
+};
 
 // Validação local só para dar retorno rápido; quem decide é o backend.
 // A senha nunca é alterada (sem trim, sem "sanitização"): ela precisa chegar exatamente como foi digitada.
@@ -29,8 +51,11 @@ function validate(mode: Mode, v: FormValues): FieldErrors {
   const errors: FieldErrors = {};
   if (mode === "register" && !v.name.trim()) errors.name = "Informe seu nome.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) errors.email = "Informe um e-mail válido.";
+  if (mode === "recover" && !isValidRecoveryKey(v.recoveryKey)) {
+    errors.recoveryKey = "A chave tem 32 letras e números, em grupos de 4.";
+  }
   if (!v.password) errors.password = "Informe sua senha.";
-  if (mode === "register") {
+  if (mode !== "login") {
     if (v.password && v.password.length < MIN_PASSWORD) {
       errors.password = `A senha mestra precisa ter pelo menos ${MIN_PASSWORD} caracteres.`;
     }
@@ -40,41 +65,35 @@ function validate(mode: Mode, v: FormValues): FieldErrors {
 }
 
 export default function Login({ mode }: { mode: Mode }) {
-  const { login, register, notice } = useAuth();
+  const { login, register, recover, notice } = useAuth();
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [failures, setFailures] = useState(0);
-  const [lockUntil, setLockUntil] = useState(0);
 
   const isRegister = mode === "register";
+  const isRecover = mode === "recover";
+  const isNewPassword = mode !== "login";
+  const text = TEXT[mode];
 
   const update = (field: keyof FormValues) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((prev) => ({ ...prev, [field]: e.target.value }));
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const switchMode = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const goTo = (path: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     setValues(EMPTY);
     setFieldErrors({});
     setError(null);
-    navigate(isRegister ? "/login" : "/register");
+    navigate(path);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    // Freio local contra tentativas repetidas (o limite de verdade deve ficar no servidor).
-    const now = Date.now();
-    if (!isRegister && now < lockUntil) {
-      const minutes = Math.ceil((lockUntil - now) / 60_000);
-      setError(`Muitas tentativas. Tente novamente em ${minutes} minuto(s).`);
-      return;
-    }
-
+    // O limite de tentativas fica no servidor (429 com o tempo de espera); aqui só mostramos a mensagem.
     const errors = validate(mode, values);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -84,24 +103,17 @@ export default function Login({ mode }: { mode: Mode }) {
       const email = values.email.trim();
       if (isRegister) {
         await register({ name: values.name.trim(), email, password: values.password });
+      } else if (isRecover) {
+        await recover({ email, recoveryKey: values.recoveryKey, newPassword: values.password });
       } else {
         await login({ email, password: values.password });
       }
-      setFailures(0);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setValues((prev) => ({ ...prev, password: "", confirmPassword: "" }));
       if (err instanceof ApiError) {
         setFieldErrors(err.fieldErrors as FieldErrors);
         setError(err.message);
-        if (!isRegister && err.status === 401) {
-          const next = failures + 1;
-          setFailures(next >= MAX_ATTEMPTS ? 0 : next);
-          if (next >= MAX_ATTEMPTS) {
-            setLockUntil(Date.now() + LOCKOUT_MS);
-            setError("Muitas tentativas. Aguarde 5 minutos para tentar de novo.");
-          }
-        }
       } else {
         setError("Algo deu errado. Tente novamente.");
       }
@@ -128,12 +140,8 @@ export default function Login({ mode }: { mode: Mode }) {
                 style={{ objectFit: 'contain' }}
               />
             </div>
-            <h2>{isRegister ? "Criar sua conta" : "Entrar na sua conta"}</h2>
-            <p className="auth-description">
-              {isRegister
-                ? "Crie sua senha mestra. Ela cifra todo o seu cofre e não pode ser recuperada: guarde-a bem."
-                : "Acesse seu cofre seguro e gerencie suas senhas e arquivos"}
-            </p>
+            <h2>{text.title}</h2>
+            <p className="auth-description">{text.description}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
@@ -166,13 +174,31 @@ export default function Login({ mode }: { mode: Mode }) {
               />
             </div>
 
+            {isRecover && (
+              <div className="form-group">
+                <Input
+                  name="recoveryKey"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Chave de recuperação"
+                  placeholder="chave de recuperação (XXXX-XXXX-...)"
+                  maxLength={64}
+                  value={values.recoveryKey}
+                  onChange={update("recoveryKey")}
+                  error={fieldErrors.recoveryKey}
+                />
+              </div>
+            )}
+
             <div className="form-group">
               <Input
                 type="password"
                 name="password"
-                autoComplete={isRegister ? "new-password" : "current-password"}
-                aria-label={isRegister ? "Senha mestra" : "Senha"}
-                placeholder={isRegister ? "senha mestra (mín. 12 caracteres)" : "digite sua senha"}
+                autoComplete={isNewPassword ? "new-password" : "current-password"}
+                aria-label={isRecover ? "Nova senha mestra" : isRegister ? "Senha mestra" : "Senha"}
+                placeholder={
+                  isRecover ? "nova senha mestra (mín. 12 caracteres)" : isRegister ? "senha mestra (mín. 12 caracteres)" : "digite sua senha"
+                }
                 maxLength={128}
                 value={values.password}
                 onChange={update("password")}
@@ -180,14 +206,14 @@ export default function Login({ mode }: { mode: Mode }) {
               />
             </div>
 
-            {isRegister && (
+            {isNewPassword && (
               <div className="form-group">
                 <Input
                   type="password"
                   name="confirmPassword"
                   autoComplete="new-password"
                   aria-label="Confirmar senha mestra"
-                  placeholder="confirme sua senha mestra"
+                  placeholder={isRecover ? "confirme a nova senha mestra" : "confirme sua senha mestra"}
                   maxLength={128}
                   value={values.confirmPassword}
                   onChange={update("confirmPassword")}
@@ -198,7 +224,7 @@ export default function Login({ mode }: { mode: Mode }) {
 
             <div className="auth-actions">
               <button type="submit" disabled={isLoading} className="btn-enter">
-                {isLoading ? (isRegister ? "Criando cofre..." : "Abrindo cofre...") : isRegister ? "Criar conta" : "Entrar"}
+                {isLoading ? text.loading : text.submit}
               </button>
               <button
                 type="button"
@@ -210,6 +236,7 @@ export default function Login({ mode }: { mode: Mode }) {
               </button>
             </div>
 
+            {!isRecover && (<>
             {/* Social Divider */}
             <div className="social-divider">
               <span>Ou continue com</span>
@@ -268,6 +295,7 @@ export default function Login({ mode }: { mode: Mode }) {
                 <span>Apple ID</span>
               </Button>
             </div>
+            </>)}
 
             {(error ?? notice) && (
               <div role="alert" style={{ textAlign: "center", marginTop: "0.5rem", fontSize: "0.875rem" }}>
@@ -277,10 +305,17 @@ export default function Login({ mode }: { mode: Mode }) {
           </form>
 
           <div className="auth-footer">
+            {mode === "login" && (
+              <p>
+                <a href="/recover" onClick={goTo("/recover")}>
+                  Esqueci minha senha mestra
+                </a>
+              </p>
+            )}
             <p>
-              {isRegister ? "Já tem uma conta? " : "Ainda não tem conta? "}
-              <a href={isRegister ? "/login" : "/register"} onClick={switchMode}>
-                {isRegister ? "Entrar" : "Criar conta"}
+              {isRegister || isRecover ? "Já tem uma conta? " : "Ainda não tem conta? "}
+              <a href={isRegister || isRecover ? "/login" : "/register"} onClick={goTo(isRegister || isRecover ? "/login" : "/register")}>
+                {isRegister || isRecover ? "Entrar" : "Criar conta"}
               </a>
             </p>
           </div>

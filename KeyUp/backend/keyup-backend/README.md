@@ -25,7 +25,8 @@ A aplicação **não sobe sem `JWT_SECRET`**, de propósito.
 ```
 
 Os testes sobem um PostgreSQL real em Docker (Testcontainers), então o Docker precisa estar rodando.
-Eles cobrem cadastro, login, CRUD, upload/download, validação e **isolamento entre dois usuários**.
+Eles cobrem cadastro, login, CRUD, upload/download, validação, **isolamento entre dois usuários**,
+chave de recuperação, revogação de tokens e limite de tentativas.
 
 ## Endpoints
 
@@ -35,10 +36,13 @@ O usuário vem sempre do token; nenhuma rota aceita `userId` do cliente.
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/api/auth/prelogin` | Pública. `{email}` → `{kdf, kdfSalt}` para o navegador derivar as chaves. |
-| POST | `/api/auth/register` | Pública. `{name, email, password: authKey, vault: {encryptedVaultKey, kdfSalt}}` → 201. |
-| POST | `/api/auth/login` | Pública. `{email, password: authKey}` → `{accessToken, expiresIn, user}`. |
+| POST | `/api/auth/register` | Pública. `{name, email, password: authKey, vault: {encryptedVaultKey, kdfSalt}, recovery: {recoveryAuthKey, encryptedVaultKey}}` → 201. |
+| POST | `/api/auth/login` | Pública. `{email, password: authKey}` → `{accessToken, expiresIn, user}`. 429 depois de 5 falhas. |
+| POST | `/api/auth/recovery/start` | Pública. `{email, recoveryAuthKey}` → `{encryptedVaultKeyRecovery}`. |
+| POST | `/api/auth/recovery/complete` | Pública. `{email, recoveryAuthKey, password: novaAuthKey, vault: {encryptedVaultKey, kdfSalt}}` → 204. Derruba sessões antigas. |
 | GET | `/api/users/me` | Dados do usuário logado. |
-| GET | `/api/vault` | Cofre do usuário: `encryptedVaultKey`, `kdfSalt` e contagem real de itens. |
+| GET | `/api/vault` | Cofre do usuário: `encryptedVaultKey`, `kdfSalt`, `hasRecoveryKey` e contagem real de itens. |
+| PUT | `/api/vault/recovery-key` | Gera ou troca a chave de recuperação. `{currentPassword: authKey, recovery: {...}}` → 204; senha errada → 403. |
 | GET/POST | `/api/passwords` | Lista / cria. Corpo: `{encryptedData}`. |
 | PUT/DELETE | `/api/passwords/{id}` | Edita / exclui (404 se não for do usuário). |
 | GET/POST | `/api/notes` | Lista / cria. Corpo: `{encryptedData}`. |
@@ -59,7 +63,25 @@ formato ProblemDetail (`status`, `title`, `detail`, e `errors` por campo na vali
   (agora dentro dos blobs cifrados), renomeia `encrypted_file_name` para `encrypted_metadata`,
   adiciona `secure_files.updated_at` e garante um cofre por usuário.
 
+- `V3__recovery_key_and_credentials.sql`: chave de recuperação (`users.recovery_auth_hash`,
+  `vaults.encrypted_vault_key_recovery`) e `users.credentials_changed_at`, que invalida tokens antigos.
+
 Arquivos ficam em `KEYUP_FILES_DIR` (padrão `./data/files`, ignorado pelo git).
+
+## Backup
+
+```bash
+scripts/backup.sh                       # banco + arquivos em ./backups/keyup-AAAAMMDD-HHMMSS
+scripts/restore.sh backups/keyup-... --yes
+```
+
+- Lê o `.env` sem executá-lo; variáveis já definidas no ambiente têm prioridade.
+- Precisa de `pg_dump`/`pg_restore` com versão igual ou maior que a do servidor PostgreSQL.
+- `BACKUP_DIR`, `BACKUP_KEEP_DAYS` (padrão 14) e `BACKUP_GPG_RECIPIENT` (cifra com a chave pública GPG).
+- A restauração confere o `SHA256SUMS`, exige `--yes`, substitui o banco do `DB_URL` e move os
+  arquivos atuais para `<KEYUP_FILES_DIR>.antes-da-restauracao-<data>` em vez de apagar.
+- Agendar todo dia às 3h: `0 3 * * * /caminho/scripts/backup.sh >> /var/log/keyup-backup.log 2>&1`
+- Guarde uma cópia **fora do servidor**. Teste a restauração de vez em quando num banco separado.
 
 ## Segurança
 

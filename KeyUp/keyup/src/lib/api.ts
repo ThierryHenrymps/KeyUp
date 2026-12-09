@@ -80,6 +80,7 @@ function fallbackMessage(status: number): string {
   if (status === 403) return "Acesso negado.";
   if (status === 404) return "Item não encontrado.";
   if (status === 413) return "Arquivo maior que o limite de 25 MB.";
+  if (status === 429) return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
   if (status >= 500) return "Erro no servidor. Tente novamente mais tarde.";
   return "Não foi possível concluir a operação.";
 }

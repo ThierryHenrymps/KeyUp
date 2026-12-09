@@ -22,9 +22,10 @@ type Props = {
   failed: boolean;
   onFilter: (f: Filter) => void;
   onOverview: () => void;
+  onRecoveryKey: () => void;
 };
 
-export function Sidebar({ entries, filter, overview, syncing, failed, onFilter, onOverview }: Props) {
+export function Sidebar({ entries, filter, overview, syncing, failed, onFilter, onOverview, onRecoveryKey }: Props) {
   const score = useMemo(() => {
     const scores = entries.map(strengthOf).filter((s): s is number => s !== null);
     return scores.length ? Math.round(scores.reduce((a, s) => a + s, 0) / scores.length) : null;
@@ -64,13 +65,13 @@ export function Sidebar({ entries, filter, overview, syncing, failed, onFilter, 
             {failed ? "Sem conexão com o cofre" : syncing ? "Sincronizando..." : "Sincronizado"}
           </div>
         </div>
-        <AccountBar />
+        <AccountBar onRecoveryKey={onRecoveryKey} />
       </div>
     </aside>
   );
 }
 
-function AccountBar() {
+function AccountBar({ onRecoveryKey }: { onRecoveryKey: () => void }) {
   const { session, logout } = useAuth();
   if (!session) return null;
   const leave = () => {
@@ -83,9 +84,14 @@ function AccountBar() {
         <b title={session.user.name}>{session.user.name}</b>
         <small title={session.user.email}>{session.user.email}</small>
       </div>
-      <button className="account-logout" onClick={leave}>
-        Sair
-      </button>
+      <div className="account-actions">
+        <button className="account-logout" onClick={onRecoveryKey} title="Chave de recuperação da senha mestra">
+          Recuperação
+        </button>
+        <button className="account-logout" onClick={leave}>
+          Sair
+        </button>
+      </div>
     </div>
   );
 }

@@ -1511,3 +1511,85 @@ html, body, #root {
     animation: none;
   }
 }
+
+/* ---------- Chave de recuperação ---------- */
+.recovery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.recovery-key {
+  display: block;
+  padding: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  text-align: center;
+  word-spacing: 0.3em;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.recovery-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.recovery-warn {
+  margin: 0;
+  color: #ffcf70;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.recovery-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.recovery-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #3b7bff;
+}
+
+.recovery-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(680px, calc(100% - 28px));
+  padding: 12px 14px 12px 18px;
+  border: 1px solid rgba(255, 207, 112, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(40, 30, 8, 0.92);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+  line-height: 1.45;
+  transform: translateX(-50%);
+}
+
+.recovery-banner span {
+  flex: 1;
+}
+
+.recovery-banner .btn-save {
+  flex-shrink: 0;
+}
+
+.account-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

@@ -9,6 +9,11 @@ import { fromBase64, toBase64, utf8 } from "./encoding";
  *   segredo mestre --HKDF "keyup-enc-v1"---> encKey    (nunca sai do navegador)
  * encKey --AES-256-GCM--> protege a vaultKey (aleatória, 256 bits)
  * vaultKey --AES-256-GCM--> protege cada senha, nota, arquivo
+ *
+ * Chave de recuperação (160 bits aleatórios, mostrada uma vez ao usuário):
+ *   chave --HKDF "keyup-recovery-auth-v1"--> recoveryAuthKey (servidor guarda o hash)
+ *   chave --HKDF "keyup-recovery-enc-v1"---> recoveryEncKey  (protege uma segunda cópia da vaultKey)
+ * Como a chave já é aleatória e longa, não precisa de Argon2id: não dá para adivinhar.
  */
 
 export type KdfParams = { memoryKiB: number; iterations: number; parallelism: number };
@@ -28,7 +33,7 @@ export type DerivedKeys = {
 };
 
 /** Tipos de item: entram como "dado adicional autenticado" para impedir trocar um blob de lugar. */
-export type ItemKind = "password" | "note" | "file-metadata" | "file-content" | "vault-key";
+export type ItemKind = "password" | "note" | "file-metadata" | "file-content" | "vault-key" | "vault-key-recovery";
 
 export function randomSalt(): string {
   return toBase64(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
@@ -47,23 +52,127 @@ export async function deriveKeys(masterPassword: string, saltB64: string, params
 
   const hkdfBase = await crypto.subtle.importKey("raw", master, "HKDF", false, ["deriveBits", "deriveKey"]);
   master.fill(0);
-  const hkdf = (info: string) => ({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: utf8.encode(info) });
-
-  const authBits = await crypto.subtle.deriveBits(hkdf("keyup-auth-v1"), hkdfBase, 256);
-  const encKey = await crypto.subtle.deriveKey(hkdf("keyup-enc-v1"), hkdfBase, { name: AES, length: 256 }, false, [
+  const authBits = await crypto.subtle.deriveBits(hkdfParams("keyup-auth-v1"), hkdfBase, 256);
+  const encKey = await crypto.subtle.deriveKey(hkdfParams("keyup-enc-v1"), hkdfBase, { name: AES, length: 256 }, false, [
     "encrypt",
     "decrypt",
   ]);
   return { authKey: toBase64(new Uint8Array(authBits)), encKey };
 }
 
-/** Cria a chave do cofre e devolve ela já protegida pela encKey (o que vai para o servidor). */
-export async function createVaultKey(encKey: CryptoKey): Promise<{ vaultKey: CryptoKey; encryptedVaultKey: string }> {
+/**
+ * Cria a chave do cofre e devolve ela já protegida pela encKey (o que vai para o servidor).
+ * Com recoveryEncKey, devolve também a cópia protegida pela chave de recuperação.
+ */
+export async function createVaultKey(
+  encKey: CryptoKey,
+  recoveryEncKey?: CryptoKey,
+): Promise<{ vaultKey: CryptoKey; encryptedVaultKey: string; encryptedVaultKeyRecovery?: string }> {
   const raw = crypto.getRandomValues(new Uint8Array(32));
-  const encryptedVaultKey = await encryptBytesToString(encKey, raw, "vault-key");
-  const vaultKey = await importVaultKey(raw);
-  raw.fill(0);
-  return { vaultKey, encryptedVaultKey };
+  try {
+    const encryptedVaultKey = await encryptBytesToString(encKey, raw, "vault-key");
+    const encryptedVaultKeyRecovery = recoveryEncKey
+      ? await encryptBytesToString(recoveryEncKey, raw, "vault-key-recovery")
+      : undefined;
+    const vaultKey = await importVaultKey(raw);
+    return { vaultKey, encryptedVaultKey, encryptedVaultKeyRecovery };
+  } finally {
+    raw.fill(0);
+  }
+}
+
+/**
+ * Troca quem protege a chave do cofre (ex.: da chave de recuperação para a nova senha mestra).
+ * A vaultKey em si não muda, então nenhum item precisa ser cifrado de novo.
+ * Falha se fromKey estiver errada ou o dado tiver sido alterado.
+ */
+export async function rewrapVaultKey(
+  from: { key: CryptoKey; payload: string; kind: VaultKeyKind },
+  to: { key: CryptoKey; kind: VaultKeyKind },
+): Promise<string> {
+  const raw = await decryptStringToBytes(from.key, from.payload, from.kind);
+  try {
+    return await encryptBytesToString(to.key, raw, to.kind);
+  } finally {
+    raw.fill(0);
+  }
+}
+
+export type VaultKeyKind = "vault-key" | "vault-key-recovery";
+
+/* ---------- chave de recuperação ---------- */
+
+const RECOVERY_BYTES = 20; // 160 bits
+const RECOVERY_CHARS = 32; // 160 / 5 bits por caractere
+// Base32 de Crockford: sem I, L, O e U, para não confundir na hora de copiar à mão.
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/** Gera uma chave nova, no formato "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX". */
+export function generateRecoveryKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(RECOVERY_BYTES));
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += CROCKFORD[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+    value &= (1 << bits) - 1;
+  }
+  bytes.fill(0);
+  return out.match(/.{4}/g)!.join("-");
+}
+
+/**
+ * Lê a chave digitada: ignora espaços, hífens e maiúsculas/minúsculas, e aceita O no lugar de 0
+ * e I/L no lugar de 1. Devolve null se não for uma chave válida.
+ */
+export function parseRecoveryKey(input: string): Uint8Array<ArrayBuffer> | null {
+  const clean = input
+    .toUpperCase()
+    .replace(/[\s-]/g, "")
+    .replace(/O/g, "0")
+    .replace(/[IL]/g, "1");
+  if (clean.length !== RECOVERY_CHARS) return null;
+  const bytes = new Uint8Array(RECOVERY_BYTES);
+  let bits = 0;
+  let value = 0;
+  let index = 0;
+  for (const char of clean) {
+    const digit = CROCKFORD.indexOf(char);
+    if (digit < 0) return null;
+    value = (value << 5) | digit;
+    bits += 5;
+    if (bits >= 8) {
+      bytes[index++] = (value >>> (bits - 8)) & 255;
+      bits -= 8;
+    }
+    value &= (1 << bits) - 1;
+  }
+  return bytes;
+}
+
+export function isValidRecoveryKey(input: string): boolean {
+  const bytes = parseRecoveryKey(input);
+  bytes?.fill(0);
+  return bytes !== null;
+}
+
+/** Deriva da chave de recuperação a recoveryAuthKey (vai ao servidor) e a recoveryEncKey (fica aqui). */
+export async function deriveRecoveryKeys(recoveryKey: string): Promise<DerivedKeys> {
+  const bytes = parseRecoveryKey(recoveryKey);
+  if (!bytes) throw new Error("Chave de recuperação inválida");
+  const base = await crypto.subtle.importKey("raw", bytes, "HKDF", false, ["deriveBits", "deriveKey"]);
+  bytes.fill(0);
+  const authBits = await crypto.subtle.deriveBits(hkdfParams("keyup-recovery-auth-v1"), base, 256);
+  const encKey = await crypto.subtle.deriveKey(hkdfParams("keyup-recovery-enc-v1"), base, { name: AES, length: 256 }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+  return { authKey: toBase64(new Uint8Array(authBits)), encKey };
 }
 
 /** Abre a chave do cofre. Falha se a senha mestra estiver errada ou o dado tiver sido alterado. */
@@ -98,6 +207,10 @@ export async function decryptFile(key: CryptoKey, blob: ArrayBuffer): Promise<Ar
 }
 
 /* ---------- internos ---------- */
+
+function hkdfParams(info: string): HkdfParams {
+  return { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: utf8.encode(info) };
+}
 
 function aesParams(iv: Uint8Array<ArrayBuffer>, kind: ItemKind): AesGcmParams {
   return { name: AES, iv, additionalData: utf8.encode(`keyup:${kind}:v1`) };

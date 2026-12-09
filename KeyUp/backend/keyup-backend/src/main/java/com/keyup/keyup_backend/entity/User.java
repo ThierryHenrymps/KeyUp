@@ -2,6 +2,7 @@ package com.keyup.keyup_backend.entity;
 
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -21,6 +22,14 @@ public class User {
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
+
+    /** Argon2id da recoveryAuthKey. Nulo em contas criadas antes da chave de recuperacao. */
+    @Column(name = "recovery_auth_hash")
+    private String recoveryAuthHash;
+
+    /** Tokens emitidos antes desse instante sao recusados (ex.: depois de redefinir a senha mestra). */
+    @Column(name = "credentials_changed_at")
+    private Instant credentialsChangedAt;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -72,5 +81,21 @@ public class User {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public String getRecoveryAuthHash() {
+        return recoveryAuthHash;
+    }
+
+    public void setRecoveryAuthHash(String recoveryAuthHash) {
+        this.recoveryAuthHash = recoveryAuthHash;
+    }
+
+    public Instant getCredentialsChangedAt() {
+        return credentialsChangedAt;
+    }
+
+    public void setCredentialsChangedAt(Instant credentialsChangedAt) {
+        this.credentialsChangedAt = credentialsChangedAt;
     }
 }

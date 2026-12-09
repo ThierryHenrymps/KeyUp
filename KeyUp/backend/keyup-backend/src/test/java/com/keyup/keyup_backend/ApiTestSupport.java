@@ -2,6 +2,7 @@ package com.keyup.keyup_backend;
 
 import com.jayway.jsonpath.JsonPath;
 import com.keyup.keyup_backend.repository.UserRepository;
+import com.keyup.keyup_backend.security.AttemptLimiter;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +29,9 @@ public abstract class ApiTestSupport {
     protected static final String CIPHER_A = "v1.AQEBAQEBAQEBAQEB.aXRlbS1jaWZyYWRvLUE=";
     protected static final String CIPHER_B = "v1.AgICAgICAgICAgIC.aXRlbS1jaWZyYWRvLUI=";
     protected static final String PASSWORD = "chave-de-autenticacao-derivada-123";
+    /** recoveryAuthKey e chave do cofre cifrada pela chave de recuperacao (formatos validos). */
+    protected static final String RECOVERY_AUTH = "cmVjb3ZlcnktYXV0aC1rZXktZGUtdGVzdGUtMzItYnl0ZXM=";
+    protected static final String VAULT_KEY_RECOVERY = "v1.BBBBBBBBBBBBBBBB.dmF1bHQta2V5LXJlY292ZXJ5";
 
     @Autowired
     protected MockMvc mvc;
@@ -35,15 +39,20 @@ public abstract class ApiTestSupport {
     @Autowired
     protected UserRepository users;
 
+    @Autowired
+    protected AttemptLimiter limiter;
+
     @BeforeEach
     void cleanDatabase() {
         users.deleteAll(); // cofres e itens saem em cascata
+        limiter.clear();   // contadores de tentativas ficam em memoria, entre um teste e outro
     }
 
     protected ResultActions register(String name, String email, String password) throws Exception {
         String json = """
-                {"name":"%s","email":"%s","password":"%s","vault":{"encryptedVaultKey":"%s","kdfSalt":"%s"}}"""
-                .formatted(name, email, password, VAULT_KEY, SALT);
+                {"name":"%s","email":"%s","password":"%s","vault":{"encryptedVaultKey":"%s","kdfSalt":"%s"},
+                 "recovery":{"recoveryAuthKey":"%s","encryptedVaultKey":"%s"}}"""
+                .formatted(name, email, password, VAULT_KEY, SALT, RECOVERY_AUTH, VAULT_KEY_RECOVERY);
         return mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(json));
     }
 

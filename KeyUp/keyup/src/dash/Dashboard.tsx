@@ -11,6 +11,7 @@ import { PasswordForm } from "./forms/PasswordForm";
 import { ItemDetail } from "./parts/ItemDetail";
 import { ItemList } from "./parts/ItemList";
 import { Overview } from "./parts/Overview";
+import { RecoveryBanner, RecoveryKeyDialog, RegenerateRecoveryDialog } from "./parts/RecoveryKey";
 import { Sidebar } from "./parts/Sidebar";
 import { entryTitle, KIND_BY_FILTER, matchesFilter, searchFields, type Filter } from "./types";
 import { useVault } from "./useVault";
@@ -21,6 +22,7 @@ type ModalState =
   | { type: "note"; entry?: NoteItem }
   | { type: "file"; entry?: FileItem }
   | { type: "delete"; entry: VaultEntry }
+  | { type: "recovery" }
   | null;
 
 function useToast() {
@@ -57,6 +59,9 @@ function VaultScreen({ vaultKey, userName }: { vaultKey: CryptoKey; userName: st
   const { msg, show } = useToast();
   const reduce = useReducedMotion();
   const debouncedQuery = useDebounced(query, 200);
+  const { session, pendingRecoveryKey, acknowledgeRecoveryKey } = useAuth();
+  const hasRecoveryKey = session?.hasRecoveryKey ?? true;
+  const userEmail = session?.user.email ?? "";
 
   const visible = useMemo(
     () =>
@@ -142,6 +147,7 @@ function VaultScreen({ vaultKey, userName }: { vaultKey: CryptoKey; userName: st
                 setQuery("");
                 setSelectedId(null);
               }}
+              onRecoveryKey={() => setModal({ type: "recovery" })}
             />
           </div>
           <div className="main-panel">
@@ -246,7 +252,23 @@ function VaultScreen({ vaultKey, userName }: { vaultKey: CryptoKey; userName: st
             }}
           />
         )}
+        {modal?.type === "recovery" && (
+          <RegenerateRecoveryDialog key="recovery" hasRecoveryKey={hasRecoveryKey} onClose={() => setModal(null)} />
+        )}
+        {pendingRecoveryKey && (
+          <RecoveryKeyDialog
+            key="recovery-key"
+            recoveryKey={pendingRecoveryKey}
+            email={userEmail}
+            onNotify={show}
+            onDone={acknowledgeRecoveryKey}
+          />
+        )}
       </AnimatePresence>
+
+      {!hasRecoveryKey && !pendingRecoveryKey && modal?.type !== "recovery" && (
+        <RecoveryBanner onGenerate={() => setModal({ type: "recovery" })} />
+      )}
 
       <div className={"toast " + (msg ? "on" : "")} role="status" aria-live="polite">
         {msg}

@@ -43,6 +43,6 @@ public class VaultService {
                 notes.countByVault_User_Id(userId),
                 files.countByVault_User_Id(userId));
         return new VaultResponse(vault.getId(), vault.getName(), vault.getEncryptedVaultKey(),
-                vault.getKdfSalt(), vault.getCreatedAt(), counts);
+                vault.getKdfSalt(), vault.getCreatedAt(), vault.getEncryptedVaultKeyRecovery() != null, counts);
     }
 }

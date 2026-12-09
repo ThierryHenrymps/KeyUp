@@ -14,11 +14,14 @@ export default function App() {
   // Rotas do cofre exigem sessão; quem já está logado não precisa ver o login.
   useEffect(() => {
     if (isDashboard(pathname) && !session) navigate("/login", { replace: true });
-    if ((pathname === "/login" || pathname === "/register") && session) navigate("/dashboard", { replace: true });
+    if ((pathname === "/login" || pathname === "/register" || pathname === "/recover") && session) {
+      navigate("/dashboard", { replace: true });
+    }
   }, [pathname, session]);
 
   if (isDashboard(pathname)) return session ? <Dashboard /> : null;
   if (pathname === "/login") return <Login mode="login" />;
   if (pathname === "/register") return <Login mode="register" />;
+  if (pathname === "/recover") return <Login key="recover" mode="recover" />;
   return <KeyUpLanding />;
 }

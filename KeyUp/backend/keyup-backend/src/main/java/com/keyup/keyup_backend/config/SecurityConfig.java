@@ -1,7 +1,10 @@
 package com.keyup.keyup_backend.config;
 
+import com.keyup.keyup_backend.repository.UserRepository;
 import com.keyup.keyup_backend.security.CorsProperties;
+import com.keyup.keyup_backend.security.CredentialsVersionValidator;
 import com.keyup.keyup_backend.security.JwtProperties;
+import com.keyup.keyup_backend.security.RateLimitProperties;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -29,7 +32,7 @@ import java.time.Clock;
 import java.util.List;
 
 @Configuration
-@EnableConfigurationProperties({JwtProperties.class, CorsProperties.class, StorageProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, CorsProperties.class, StorageProperties.class, RateLimitProperties.class})
 public class SecurityConfig {
 
     // Parametros Argon2id recomendados pela OWASP: 19 MiB de memoria, 2 iteracoes, paralelismo 1.
@@ -47,7 +50,8 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/prelogin").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/prelogin",
+                                "/api/auth/recovery/start", "/api/auth/recovery/complete").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
@@ -72,12 +76,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtSigningKey, JwtProperties properties) {
+    JwtDecoder jwtDecoder(SecretKey jwtSigningKey, JwtProperties properties, UserRepository users) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSigningKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(properties.issuer())));
+                JwtValidators.createDefaultWithIssuer(properties.issuer()),
+                new CredentialsVersionValidator(users)));
         return decoder;
     }
 

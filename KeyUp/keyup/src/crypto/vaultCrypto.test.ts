@@ -6,8 +6,13 @@ import {
   deriveKeys,
   encryptFile,
   encryptJson,
+  deriveRecoveryKeys,
+  generateRecoveryKey,
+  isValidRecoveryKey,
   openVaultKey,
+  parseRecoveryKey,
   randomSalt,
+  rewrapVaultKey,
   type KdfParams,
 } from "./vaultCrypto";
 
@@ -66,5 +71,53 @@ describe("vaultCrypto", () => {
 
     encrypted[100] ^= 1;
     await expect(decryptFile(vaultKey, encrypted.buffer)).rejects.toThrow();
+  });
+
+  it("gera chaves de recuperação de 160 bits, legíveis e sempre diferentes", () => {
+    const a = generateRecoveryKey();
+    const b = generateRecoveryKey();
+    expect(a).toMatch(/^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/);
+    expect(a).not.toBe(b);
+    expect(parseRecoveryKey(a)).toHaveLength(20);
+  });
+
+  it("aceita a chave digitada com espaços, minúsculas e letras parecidas, e recusa chaves inválidas", () => {
+    const key = generateRecoveryKey();
+    const typed = key.toLowerCase().replaceAll("-", " ").replaceAll("0", "o").replaceAll("1", "l");
+    expect(parseRecoveryKey(typed)).toEqual(parseRecoveryKey(key));
+    expect(isValidRecoveryKey(typed)).toBe(true);
+    expect(isValidRecoveryKey(key.slice(0, -1))).toBe(false);
+    expect(isValidRecoveryKey(key.slice(0, -1) + "U")).toBe(false);
+    expect(isValidRecoveryKey("")).toBe(false);
+  });
+
+  it("a chave de recuperação abre o mesmo cofre e permite trocar a senha mestra", async () => {
+    const salt = randomSalt();
+    const master = await deriveKeys("senha mestra esquecida", salt, FAST);
+    const recoveryKey = generateRecoveryKey();
+    const rec = await deriveRecoveryKeys(recoveryKey);
+    const { vaultKey, encryptedVaultKeyRecovery } = await createVaultKey(master.encKey, rec.encKey);
+    expect(encryptedVaultKeyRecovery).toMatch(FORMAT);
+    expect(rec.authKey).not.toBe(master.authKey);
+    const item = await encryptJson(vaultKey, { password: "segredo-123" }, "password");
+
+    // Recuperação: abre com a chave de recuperação e protege com a nova senha mestra.
+    const newSalt = randomSalt();
+    const next = await deriveKeys("senha mestra nova", newSalt, FAST);
+    const sameRec = await deriveRecoveryKeys(recoveryKey.toLowerCase());
+    expect(sameRec.authKey).toBe(rec.authKey);
+    const rewrapped = await rewrapVaultKey(
+      { key: sameRec.encKey, payload: encryptedVaultKeyRecovery!, kind: "vault-key-recovery" },
+      { key: next.encKey, kind: "vault-key" },
+    );
+    const reopened = await openVaultKey(next.encKey, rewrapped);
+    await expect(decryptJson(reopened, item, "password")).resolves.toEqual({ password: "segredo-123" });
+
+    // Chave de recuperação errada não abre; e a cópia de recuperação não serve como chave normal.
+    const wrong = await deriveRecoveryKeys(generateRecoveryKey());
+    await expect(
+      rewrapVaultKey({ key: wrong.encKey, payload: encryptedVaultKeyRecovery!, kind: "vault-key-recovery" }, { key: next.encKey, kind: "vault-key" }),
+    ).rejects.toThrow();
+    await expect(openVaultKey(rec.encKey, encryptedVaultKeyRecovery!)).rejects.toThrow();
   });
 });

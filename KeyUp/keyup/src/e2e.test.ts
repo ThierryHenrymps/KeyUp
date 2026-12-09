@@ -34,13 +34,31 @@ describe.skipIf(!API)("E2E: cofre individual", () => {
     };
   });
 
-  /** Mesmo fluxo do AuthProvider: cadastro com cofre cifrado, depois login com authKey. */
+  /** Mesmo fluxo do AuthProvider: cadastro com cofre cifrado e chave de recuperação, depois login. */
   async function signUpAndUnlock(email: string, master: string) {
     const salt = m.crypto.randomSalt();
     const keys = await m.crypto.deriveKeys(master, salt);
-    const { encryptedVaultKey } = await m.crypto.createVaultKey(keys.encKey);
-    await m.auth.authService.register({ name: "E2E", email, authKey: keys.authKey, encryptedVaultKey, kdfSalt: salt });
-    return unlock(email, master);
+    const recoveryKey = m.crypto.generateRecoveryKey();
+    const rec = await m.crypto.deriveRecoveryKeys(recoveryKey);
+    const { encryptedVaultKey, encryptedVaultKeyRecovery } = await m.crypto.createVaultKey(keys.encKey, rec.encKey);
+    await m.auth.authService.register({
+      name: "E2E", email, authKey: keys.authKey, encryptedVaultKey, kdfSalt: salt,
+      recovery: { recoveryAuthKey: rec.authKey, encryptedVaultKey: encryptedVaultKeyRecovery! },
+    });
+    return { ...(await unlock(email, master)), recoveryKey };
+  }
+
+  /** Mesmo fluxo do AuthProvider.recover. */
+  async function recover(email: string, recoveryKey: string, newMaster: string) {
+    const rec = await m.crypto.deriveRecoveryKeys(recoveryKey);
+    const { encryptedVaultKeyRecovery } = await m.auth.authService.startRecovery(email, rec.authKey);
+    const kdfSalt = m.crypto.randomSalt();
+    const next = await m.crypto.deriveKeys(newMaster, kdfSalt);
+    const encryptedVaultKey = await m.crypto.rewrapVaultKey(
+      { key: rec.encKey, payload: encryptedVaultKeyRecovery, kind: "vault-key-recovery" },
+      { key: next.encKey, kind: "vault-key" },
+    );
+    await m.auth.authService.completeRecovery({ email, recoveryAuthKey: rec.authKey, authKey: next.authKey, encryptedVaultKey, kdfSalt });
   }
 
   async function unlock(email: string, master: string) {
@@ -58,7 +76,8 @@ describe.skipIf(!API)("E2E: cofre individual", () => {
     const MASTER = "senha mestra da ana 2026";
 
     // --- Ana cria uma senha, uma nota e um arquivo
-    let s = await signUpAndUnlock(ana, MASTER);
+    const ana0 = await signUpAndUnlock(ana, MASTER);
+    let s: { token: string; key: CryptoKey } = ana0;
     const pw = await m.pw.passwordService.create(s.key, {
       service: "GitHub", url: "https://github.com", username: "ana@example.com",
       password: "gH!senha-secreta-123", category: "Desenvolvimento", notes: "Conta pessoal", favorite: false,
@@ -111,6 +130,18 @@ describe.skipIf(!API)("E2E: cofre individual", () => {
     expect(pws.map((p) => [p.data.service, p.data.password])).toEqual([["GitHub", "nova-senha-456"]]);
     expect((await m.notes.noteService.list(s.key))[0].data.content).toBe("Conteúdo privado da Ana");
     expect((await m.files.fileService.list(s.key))[0].data).toMatchObject({ name: "documento.pdf", folder: "Documentos pessoais" });
+
+    // --- Ana esquece a senha mestra e usa a chave de recuperação
+    const NEW_MASTER = "nova senha mestra da ana 2027";
+    const staleToken = s.token;
+    await expect(recover(ana, m.crypto.generateRecoveryKey(), NEW_MASTER)).rejects.toMatchObject({ status: 401 });
+    await recover(ana, ana0.recoveryKey.toLowerCase().replaceAll("-", " "), NEW_MASTER);
+    await expect(unlock(ana, MASTER)).rejects.toMatchObject({ status: 401 });
+    m.api.configureSession(staleToken, null);
+    await expect(m.vault.vaultService.get()).rejects.toMatchObject({ status: 401 });
+    s = await unlock(ana, NEW_MASTER);
+    expect((await m.pw.passwordService.list(s.key))[0].data.password).toBe("nova-senha-456");
+    expect(new Uint8Array(await m.crypto.decryptFile(s.key, await m.api.apiDownload(`/files/${fileItem.id}/content`)))).toEqual(original);
 
     // Exclusões
     await m.pw.passwordService.remove(pw.id);

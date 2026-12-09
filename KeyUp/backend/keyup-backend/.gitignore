@@ -49,3 +49,6 @@ application-local.yml
 docker-compose.override.yml
 # Arquivos do cofre (blobs cifrados) em desenvolvimento
 data/
+
+# Backups locais (banco + arquivos do cofre)
+backups/

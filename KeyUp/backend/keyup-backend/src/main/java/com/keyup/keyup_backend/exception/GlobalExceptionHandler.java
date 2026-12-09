@@ -3,8 +3,10 @@ package com.keyup.keyup_backend.exception;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -85,6 +87,29 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
         return problem(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRecoveryKeyException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    ProblemDetail handleInvalidRecovery(InvalidRecoveryKeyException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(IncorrectCurrentPasswordException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ProblemDetail handleIncorrectCurrentPassword(IncorrectCurrentPasswordException ex) {
+        return problem(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyAttempts(TooManyAttemptsException ex) {
+        long seconds = Math.max(1, ex.getRetryAfter().toSeconds());
+        long minutes = Math.max(1, (seconds + 59) / 60);
+        ProblemDetail body = problem(HttpStatus.TOO_MANY_REQUESTS,
+                "Muitas tentativas. Tente novamente em " + minutes + (minutes == 1 ? " minuto." : " minutos."));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(seconds))
+                .body(body);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
